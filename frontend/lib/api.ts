@@ -1,6 +1,18 @@
 
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
+export type AuthResponse = {
+  message: string;
+  student: {
+    id: number;
+    full_name: string;
+    email: string;
+  };
+  access: string;
+  refresh: string;
+};
 
 type ApiOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -23,17 +35,22 @@ export async function apiRequest<T>(
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: options.method || "GET",
     headers,
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    body:
+      options.body !== undefined
+        ? JSON.stringify(options.body)
+        : undefined,
   });
 
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(
+    const message =
       data.detail ||
-        data.message ||
-        "Something went wrong. Please try again."
-    );
+      data.message ||
+      Object.values(data).flat().join(" ") ||
+      "Something went wrong. Please try again.";
+
+    throw new Error(message);
   }
 
   return data as T;
@@ -50,16 +67,23 @@ export type LoginData = {
   password: string;
 };
 
-export async function registerStudent(data: RegisterData) {
-  return apiRequest("/api/accounts/register/", {
+export function registerStudent(data: RegisterData) {
+  return apiRequest<AuthResponse>("/api/accounts/register/", {
     method: "POST",
     body: data,
   });
 }
 
-export async function loginStudent(data: LoginData) {
-  return apiRequest("/api/accounts/login/", {
+export function loginStudent(data: LoginData) {
+  return apiRequest<AuthResponse>("/api/accounts/login/", {
     method: "POST",
     body: data,
   });
+}
+
+export function getStudentProfile(token: string) {
+  return apiRequest<AuthResponse["student"]>(
+    "/api/accounts/profile/",
+    { token }
+  );
 }
