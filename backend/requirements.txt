@@ -5,3 +5,4 @@ django-cors-headers>=4.6
 djangorestframework-simplejwt>=5.3
 gunicorn>=23.0
 psycopg[binary]>=3.2
+dj-database-url>=2.2 
