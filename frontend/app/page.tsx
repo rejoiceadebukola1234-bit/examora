@@ -4,7 +4,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { registerStudent } from "../../lib/api";
+import { registerStudent } from "../lib/api";
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
