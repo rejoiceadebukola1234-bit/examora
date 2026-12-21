@@ -1,139 +1,155 @@
 
+
+"use client";
+
+import { FormEvent, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  GraduationCap,
-  Lock,
-  Mail,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { loginStudent } from "../../lib/api";
 
 export default function LoginPage() {
-  return (
-    <main className="flex min-h-screen bg-slate-50">
-      <section className="hidden flex-1 flex-col justify-between bg-slate-950 p-12 text-white lg:flex">
-        <Link href="/" className="text-3xl font-black">
-          Examora<span className="text-amber-500">.</span>
-        </Link>
+  const router = useRouter();
 
-        <div className="max-w-lg">
-          <GraduationCap size={48} className="text-blue-400" />
-          <h1 className="mt-8 text-5xl font-black leading-tight">
-            Welcome back to your learning journey.
-          </h1>
-          <p className="mt-6 text-lg leading-8 text-slate-300">
-            Continue preparing, practising and working towards your
-            examination goals.
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      const data = await loginStudent({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      // Store the access token for authenticated API requests.
+      sessionStorage.setItem("examora_access", data.access);
+      sessionStorage.setItem("examora_refresh", data.refresh);
+
+      router.push("/dashboard");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Login failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md">
+
+        <div className="text-center mb-8">
+          <Link
+            href="/"
+            className="text-3xl font-extrabold text-blue-600"
+          >
+            Examora
+          </Link>
+
+          <p className="text-slate-500 mt-2">
+            Prepare smarter. Perform better.
           </p>
         </div>
 
-        <p className="text-sm text-slate-400">
-          Prepare smarter. Perform better.
-        </p>
-      </section>
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-7 sm:p-9">
 
-      <section className="flex flex-1 items-center justify-center px-6 py-12">
-        <div className="w-full max-w-md">
-          <Link
-            href="/"
-            className="mb-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600"
-          >
-            <ArrowLeft size={17} />
-            Back to home
-          </Link>
+          <div className="mb-7">
+            <h1 className="text-2xl font-bold text-slate-900">
+              Welcome back
+            </h1>
 
-          <div className="mb-10 lg:hidden">
-            <Link href="/" className="text-3xl font-black text-blue-600">
-              Examora<span className="text-amber-500">.</span>
-            </Link>
+            <p className="text-slate-500 mt-2 text-sm">
+              Log in to continue your examination preparation.
+            </p>
           </div>
 
-          <p className="font-bold uppercase tracking-widest text-blue-600">
-            Student portal
-          </p>
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700"
+            >
+              {error}
+            </div>
+          )}
 
-          <h2 className="mt-3 text-3xl font-black text-slate-900">
-            Welcome back
-          </h2>
+          <form onSubmit={handleSubmit} className="space-y-5">
 
-          <p className="mt-3 text-slate-500">
-            Sign in to continue your preparation.
-          </p>
-
-          <form className="mt-9 space-y-5">
             <div>
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                className="block text-sm font-medium text-slate-700 mb-2"
               >
                 Email address
               </label>
 
-              <div className="relative">
-                <Mail
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  required
-                  autoComplete="email"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-4 pl-12 pr-4 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                className="block text-sm font-medium text-slate-700 mb-2"
               >
                 Password
               </label>
 
-              <div className="relative">
-                <Lock
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  required
-                  autoComplete="current-password"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-4 pl-12 pr-4 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
             </div>
 
             <button
-              type="button"
-              disabled
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-4 font-bold text-white opacity-70"
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 transition-colors"
             >
-              Login coming soon
-              <ArrowRight size={18} />
+              {loading ? "Logging in..." : "Log in"}
             </button>
+
           </form>
 
-          <p className="mt-8 text-center text-sm text-slate-500">
+          <div className="mt-7 text-center text-sm text-slate-600">
             Don't have an account?{" "}
             <Link
               href="/register"
-              className="font-bold text-blue-600 hover:underline"
+              className="font-semibold text-blue-600 hover:text-blue-700"
             >
-              Create account
+              Create an account
             </Link>
-          </p>
+          </div>
+
         </div>
-      </section>
+
+        <p className="text-center text-xs text-slate-400 mt-6">
+          © {new Date().getFullYear()} Examora. All rights reserved.
+        </p>
+
+      </div>
     </main>
   );
 }
