@@ -1,293 +1,232 @@
 
+
+"use client";
+
+import { FormEvent, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Brain,
-  ChartNoAxesColumnIncreasing,
-  Clock,
-  GraduationCap,
-  Target,
-  Trophy,
-} from "lucide-react";
+import { registerStudent } from "../../lib/api";
 
-const features = [
-  {
-    icon: BookOpen,
-    title: "Extensive Question Bank",
-    description:
-      "Practise exam-style questions across subjects and topics.",
-  },
-  {
-    icon: Clock,
-    title: "CBT Examination Simulator",
-    description:
-      "Experience timed examinations with an easy-to-use CBT interface.",
-  },
-  {
-    icon: ChartNoAxesColumnIncreasing,
-    title: "Performance Analytics",
-    description:
-      "Understand your progress and identify topics that need more practice.",
-  },
-  {
-    icon: Brain,
-    title: "Smarter Learning",
-    description:
-      "Learn from explanations and improve your understanding.",
-  },
-];
+export default function RegisterPage() {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
-const exams = [
-  {
-    name: "JAMB UTME",
-    description: "Prepare for your university entrance examination.",
-    subjects: "Science, Arts and Commercial subjects",
-    href: "/jamb",
-  },
-  {
-    name: "WAEC",
-    description: "Strengthen your knowledge and prepare for WAEC.",
-    subjects: "Core and elective subjects",
-    href: "/waec",
-  },
-];
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-export default function HomePage() {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setError("");
+    setSuccess("");
+
+    if (password !== confirmPassword) {
+      setError("Your passwords do not match.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Your password must contain at least 8 characters.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await registerStudent({
+        full_name: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      setSuccess("Your Examora account has been created successfully.");
+      setFullName("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Registration failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <main className="min-h-screen overflow-hidden">
-      <header className="border-b border-slate-200 bg-white">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link href="/" className="text-2xl font-black tracking-tight text-examora-primary">
-            Examora<span className="text-amber-500">.</span>
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md">
+
+        <div className="text-center mb-8">
+          <Link
+            href="/"
+            className="text-3xl font-extrabold text-blue-600"
+          >
+            Examora
           </Link>
 
-          <div className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-            <Link href="#features" className="hover:text-blue-600">Features</Link>
-            <Link href="#exams" className="hover:text-blue-600">Examinations</Link>
-            <Link href="#about" className="hover:text-blue-600">About</Link>
+          <p className="text-slate-500 mt-2">
+            Prepare smarter. Perform better.
+          </p>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-7 sm:p-9">
+
+          <div className="mb-7">
+            <h1 className="text-2xl font-bold text-slate-900">
+              Create your account
+            </h1>
+
+            <p className="text-slate-500 mt-2 text-sm">
+              Join Examora and start preparing for your examinations.
+            </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700"
+            >
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div
+              role="status"
+              className="mb-5 rounded-lg bg-green-50 border border-green-200 p-3 text-sm text-green-700"
+            >
+              {success}
+              <p className="mt-2">
+                <Link
+                  href="/login"
+                  className="font-semibold underline"
+                >
+                  Continue to login
+                </Link>
+              </p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+
+            <div>
+              <label
+                htmlFor="fullName"
+                className="block text-sm font-medium text-slate-700 mb-2"
+              >
+                Full name
+              </label>
+
+              <input
+                id="fullName"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                autoComplete="name"
+                maxLength={150}
+                required
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-slate-700 mb-2"
+              >
+                Email address
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-slate-700 mb-2"
+              >
+                Password
+              </label>
+
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Create a password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+
+              <p className="text-xs text-slate-500 mt-2">
+                Use at least 8 characters.
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="confirmPassword"
+                className="block text-sm font-medium text-slate-700 mb-2"
+              >
+                Confirm password
+              </label>
+
+              <input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Enter your password again"
+                autoComplete="new-password"
+                required
+                className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 transition-colors"
+            >
+              {loading ? "Creating account..." : "Create account"}
+            </button>
+
+          </form>
+
+          <div className="mt-7 text-center text-sm text-slate-600">
+            Already have an account?{" "}
             <Link
               href="/login"
-              className="hidden rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 sm:block"
+              className="font-semibold text-blue-600 hover:text-blue-700"
             >
               Log in
             </Link>
-            <Link
-              href="/register"
-              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-            >
-              Get started <ArrowRight className="ml-1 inline" size={16} />
-            </Link>
-          </div>
-        </nav>
-      </header>
-
-      <section className="relative bg-slate-950 px-6 py-24 text-white md:py-32">
-        <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
-          <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-400/10 px-4 py-2 text-sm text-blue-200">
-              <GraduationCap size={17} />
-              Your journey to academic excellence starts here
-            </div>
-
-            <h1 className="max-w-2xl text-5xl font-black leading-tight tracking-tight md:text-7xl">
-              Prepare smarter.
-              <span className="block text-blue-400">Perform better.</span>
-            </h1>
-
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-300">
-              A smarter way to prepare for JAMB and WAEC. Practise questions,
-              simulate examinations and understand your performance — all in
-              one platform.
-            </p>
-
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Link
-                href="/register"
-                className="rounded-xl bg-blue-600 px-7 py-4 font-bold text-white transition hover:bg-blue-700"
-              >
-                Start preparing <ArrowRight className="ml-2 inline" size={18} />
-              </Link>
-              <Link
-                href="#exams"
-                className="rounded-xl border border-slate-600 px-7 py-4 font-semibold text-white transition hover:bg-white/10"
-              >
-                Explore examinations
-              </Link>
-            </div>
-
-            <div className="mt-12 flex flex-wrap gap-8 text-sm text-slate-400">
-              <span className="flex items-center gap-2">
-                <Target size={17} className="text-blue-400" />
-                Focused practice
-              </span>
-              <span className="flex items-center gap-2">
-                <Trophy size={17} className="text-amber-400" />
-                Track improvement
-              </span>
-            </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-lg">
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl backdrop-blur">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-400">Your learning space</p>
-                  <h2 className="mt-1 text-xl font-bold">Examora Dashboard</h2>
-                </div>
-                <div className="rounded-xl bg-blue-500/20 p-3 text-blue-300">
-                  <GraduationCap size={25} />
-                </div>
-              </div>
-
-              <div className="mt-8 grid grid-cols-2 gap-4">
-                <div className="rounded-2xl bg-white/5 p-5">
-                  <BookOpen className="text-blue-400" />
-                  <p className="mt-4 text-2xl font-bold">Practice</p>
-                  <p className="mt-1 text-sm text-slate-400">Topic by topic</p>
-                </div>
-                <div className="rounded-2xl bg-white/5 p-5">
-                  <Clock className="text-amber-400" />
-                  <p className="mt-4 text-2xl font-bold">Mock CBT</p>
-                  <p className="mt-1 text-sm text-slate-400">Timed exams</p>
-                </div>
-                <div className="col-span-2 rounded-2xl bg-blue-600/20 p-5">
-                  <div className="flex items-center justify-between">
-                    <p className="font-semibold">Learning progress</p>
-                    <ChartNoAxesColumnIncreasing className="text-blue-300" />
-                  </div>
-                  <div className="mt-5 flex h-16 items-end gap-2">
-                    {[35, 55, 45, 75, 60, 90, 70, 100, 80, 95].map(
-                      (height, index) => (
-                        <div
-                          key={index}
-                          style={{ height: `${height}%` }}
-                          className="flex-1 rounded-t-md bg-blue-400/80"
-                        />
-                      )
-                    )}
-                  </div>
-                  <p className="mt-3 text-xs text-slate-400">
-                    A preview of the progress-tracking experience
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="absolute -bottom-6 -left-6 -z-10 h-40 w-40 rounded-full bg-blue-500/30 blur-3xl" />
-          </div>
         </div>
-      </section>
 
-      <section id="features" className="px-6 py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="font-bold uppercase tracking-widest text-blue-600">
-              Why Examora?
-            </p>
-            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-5xl">
-              Everything you need to prepare with confidence.
-            </h2>
-            <p className="mt-5 leading-7 text-slate-600">
-              More than just questions. A complete learning experience built
-              around your examination goals.
-            </p>
-          </div>
+        <p className="text-center text-xs text-slate-400 mt-6">
+          © {new Date().getFullYear()} Examora. All rights reserved.
+        </p>
 
-          <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <div
-                  key={feature.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-1 hover:shadow-xl"
-                >
-                  <div className="inline-flex rounded-xl bg-blue-50 p-3 text-blue-600">
-                    <Icon size={25} />
-                  </div>
-                  <h3 className="mt-6 text-lg font-bold text-slate-900">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-7 text-slate-600">
-                    {feature.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section id="exams" className="bg-slate-100 px-6 py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="text-center">
-            <p className="font-bold uppercase tracking-widest text-blue-600">
-              Choose your destination
-            </p>
-            <h2 className="mt-4 text-3xl font-black text-slate-900 md:text-5xl">
-              What are you preparing for?
-            </h2>
-          </div>
-
-          <div className="mt-14 grid gap-8 md:grid-cols-2">
-            {exams.map((exam) => (
-              <div
-                key={exam.name}
-                className="rounded-3xl border border-slate-200 bg-white p-9 shadow-sm"
-              >
-                <div className="inline-flex rounded-2xl bg-blue-50 p-4 text-blue-600">
-                  <GraduationCap size={32} />
-                </div>
-                <h3 className="mt-6 text-2xl font-black text-slate-900">
-                  {exam.name}
-                </h3>
-                <p className="mt-3 leading-7 text-slate-600">
-                  {exam.description}
-                </p>
-                <p className="mt-3 text-sm text-slate-500">{exam.subjects}</p>
-                <Link
-                  href={exam.href}
-                  className="mt-8 inline-flex items-center font-bold text-blue-600 hover:text-blue-800"
-                >
-                  Explore {exam.name} <ArrowRight className="ml-2" size={18} />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="about" className="bg-white px-6 py-20">
-        <div className="mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl font-black text-slate-900 md:text-4xl">
-            Your goals deserve a smarter preparation strategy.
-          </h2>
-          <p className="mt-5 leading-8 text-slate-600">
-            Examora is being built to make quality examination preparation
-            more organised, accessible and effective for students.
-          </p>
-          <Link
-            href="/register"
-            className="mt-8 inline-flex rounded-xl bg-blue-600 px-8 py-4 font-bold text-white hover:bg-blue-700"
-          >
-            Join Examora <ArrowRight className="ml-2" size={18} />
-          </Link>
-        </div>
-      </section>
-
-      <footer className="bg-slate-950 px-6 py-10 text-slate-400">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm md:flex-row">
-          <p className="text-xl font-black text-white">
-            Examora<span className="text-amber-500">.</span>
-          </p>
-          <p>Prepare smarter. Perform better.</p>
-          <p>© {new Date().getFullYear()} Examora. All rights reserved.</p>
-        </div>
-      </footer>
+      </div>
     </main>
   );
 }
