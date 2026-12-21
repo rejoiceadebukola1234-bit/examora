@@ -1,4 +1,4 @@
-
+import LogoutButton from "../../components/LogoutButton";
 import Link from "next/link";
 import {
   ArrowRight,
