@@ -1,5 +1,10 @@
 
+
+"use client";
+
+import { useState, FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,8 +13,48 @@ import {
   Mail,
   User,
 } from "lucide-react";
+import { registerStudent } from "@/lib/api";
 
 export default function RegisterPage() {
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  async function handleRegister(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    const formData = new FormData(event.currentTarget);
+
+    const full_name = String(formData.get("full_name") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
+
+    try {
+      await registerStudent({
+        full_name,
+        email,
+        password,
+      });
+
+      setSuccess("Your account has been created successfully!");
+      event.currentTarget.reset();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Registration failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="flex min-h-screen bg-slate-50">
       <section className="hidden flex-1 flex-col justify-between bg-slate-950 p-12 text-white lg:flex">
@@ -60,22 +105,16 @@ export default function RegisterPage() {
             Create your student account to begin your preparation journey.
           </p>
 
-          <form className="mt-9 space-y-5">
+          <form onSubmit={handleRegister} className="mt-9 space-y-5">
             <div>
-              <label
-                htmlFor="fullname"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
+              <label htmlFor="fullname" className="mb-2 block text-sm font-semibold text-slate-700">
                 Full name
               </label>
               <div className="relative">
-                <User
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+                <User size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   id="fullname"
-                  name="fullname"
+                  name="full_name"
                   type="text"
                   placeholder="Enter your full name"
                   required
@@ -86,17 +125,11 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
+              <label htmlFor="email" className="mb-2 block text-sm font-semibold text-slate-700">
                 Email address
               </label>
               <div className="relative">
-                <Mail
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+                <Mail size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   id="email"
                   name="email"
@@ -110,17 +143,11 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
+              <label htmlFor="password" className="mb-2 block text-sm font-semibold text-slate-700">
                 Password
               </label>
               <div className="relative">
-                <Lock
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+                <Lock size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   id="password"
                   name="password"
@@ -137,22 +164,31 @@ export default function RegisterPage() {
               </p>
             </div>
 
+            {error && (
+              <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
+                {error}
+              </p>
+            )}
+
+            {success && (
+              <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">
+                {success} You can now log in.
+              </p>
+            )}
+
             <button
-              type="button"
-              disabled
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-4 font-bold text-white opacity-70"
+              type="submit"
+              disabled={loading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-4 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Registration coming soon
-              <ArrowRight size={18} />
+              {loading ? "Creating account..." : "Create account"}
+              {!loading && <ArrowRight size={18} />}
             </button>
           </form>
 
           <p className="mt-8 text-center text-sm text-slate-500">
             Already have an account?{" "}
-            <Link
-              href="/login"
-              className="font-bold text-blue-600 hover:underline"
-            >
+            <Link href="/login" className="font-bold text-blue-600 hover:underline">
               Log in
             </Link>
           </p>
