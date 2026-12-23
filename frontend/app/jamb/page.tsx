@@ -1,4 +1,8 @@
 
+
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -10,20 +14,48 @@ import {
   Target,
 } from "lucide-react";
 
-const subjects = [
-  "English Language",
-  "Mathematics",
-  "Physics",
-  "Chemistry",
-  "Biology",
-  "Economics",
-  "Government",
-  "Literature in English",
-  "Commerce",
-  "Geography",
-];
+type Subject = {
+  id: number;
+  name: string;
+  code: string;
+  description: string;
+};
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8001";
 
 export default function JambPage() {
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadSubjects() {
+      try {
+        const response = await fetch(
+          `${API_URL}/api/academics/subjects/?exam=jamb`
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to load JAMB subjects.");
+        }
+
+        const data = await response.json();
+        setSubjects(data);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadSubjects();
+  }, []);
+
   return (
     <main className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
@@ -97,9 +129,11 @@ export default function JambPage() {
               <div className="inline-flex rounded-xl bg-blue-50 p-3 text-blue-600">
                 <Icon size={24} />
               </div>
+
               <h2 className="mt-5 text-lg font-bold text-slate-900">
                 {item.title}
               </h2>
+
               <p className="mt-2 text-sm leading-7 text-slate-600">
                 {item.description}
               </p>
@@ -113,41 +147,66 @@ export default function JambPage() {
           <p className="font-bold uppercase tracking-widest text-blue-600">
             JAMB question bank
           </p>
+
           <h2 className="mt-3 text-3xl font-black text-slate-900">
             Explore subjects
           </h2>
+
           <p className="mt-3 text-slate-600">
             Choose a subject to explore its preparation materials.
           </p>
         </div>
 
-        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {subjects.map((subject, index) => (
-            <div
-              key={subject}
-              className="flex items-center justify-between rounded-2xl border bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
-            >
-              <div className="flex items-center gap-4">
-                <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
-                  {index === 1 ? (
-                    <Calculator size={21} />
-                  ) : (
-                    <BookOpen size={21} />
-                  )}
+        {loading && (
+          <p className="mt-8 text-slate-600">
+            Loading JAMB subjects...
+          </p>
+        )}
+
+        {error && (
+          <div className="mt-8 rounded-xl border border-red-200 bg-red-50 p-5 text-red-700">
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && subjects.length === 0 && (
+          <p className="mt-8 text-slate-600">
+            No JAMB subjects are available yet.
+          </p>
+        )}
+
+        {!loading && !error && (
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {subjects.map((subject, index) => (
+              <div
+                key={subject.id}
+                className="flex items-center justify-between rounded-2xl border bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
+                    {index === 1 ? (
+                      <Calculator size={21} />
+                    ) : (
+                      <BookOpen size={21} />
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="font-bold text-slate-900">
+                      {subject.name}
+                    </h3>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      Preparation materials coming soon
+                    </p>
+                  </div>
                 </div>
 
-                <div>
-                  <h3 className="font-bold text-slate-900">{subject}</h3>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Preparation materials coming soon
-                  </p>
-                </div>
+                <ArrowRight size={18} className="text-slate-400" />
               </div>
-
-              <ArrowRight size={18} className="text-slate-400" />
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <footer className="mt-16 bg-slate-950 px-6 py-8 text-center text-sm text-slate-400">
