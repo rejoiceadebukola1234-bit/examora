@@ -8,6 +8,7 @@ from .views import (
     QuestionListView,
     AdminQuestionListCreateView,
     AdminQuestionDetailView,
+    AnswerCheckView,
 )
 
 
