@@ -90,3 +90,40 @@ class AnswerSubmissionSerializer(serializers.Serializer):
     selected_option = serializers.ChoiceField(
         choices=["A", "B", "C", "D"]
     )
+from .models import QuestionSubmission
+
+
+class QuestionSubmissionSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = QuestionSubmission
+        fields = [
+            "id",
+            "examination",
+            "subject",
+            "topic",
+            "question_text",
+            "options",
+            "correct_answer",
+            "explanation",
+            "uploaded_file",
+            "status",
+            "submitted_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "status",
+            "submitted_at",
+        ]
+
+    def validate(self, attrs):
+        question_text = attrs.get("question_text", "")
+        uploaded_file = attrs.get("uploaded_file")
+
+        if not question_text and not uploaded_file:
+            raise serializers.ValidationError(
+                "Provide a written question or upload a file."
+            )
+
+        return attrs
