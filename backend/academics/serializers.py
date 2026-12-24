@@ -48,7 +48,23 @@ class ExamTypeSerializer(serializers.ModelSerializer):
             "subjects",
         ]
 
+class OptionsJSONField(serializers.JSONField):
 
+    def to_internal_value(self, data):
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+            except json.JSONDecodeError:
+                raise serializers.ValidationError(
+                    "Options must be valid JSON."
+                )
+
+        if not isinstance(data, list):
+            raise serializers.ValidationError(
+                "Options must be a list."
+            )
+
+        return super().to_internal_value(data)
 class QuestionSerializer(serializers.ModelSerializer):
     subject_name = serializers.CharField(
         source="subject.name",
