@@ -21,3 +21,37 @@ class TopicAdmin(admin.ModelAdmin):
     list_display = ("name", "subject", "order")
     list_filter = ("subject",)
     search_fields = ("name", "subject__name")
+
+from django.contrib import admin
+from .models import QuestionSubmission
+
+
+@admin.register(QuestionSubmission)
+class QuestionSubmissionAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "examination",
+        "subject",
+        "topic",
+        "status",
+        "submitted_at",
+    )
+
+    list_filter = (
+        "examination",
+        "subject",
+        "status",
+    )
+
+    search_fields = (
+        "question_text",
+        "subject",
+        "topic",
+    )
+
+    readonly_fields = (
+        "submitted_at",
+        "updated_at",
+    )
+
+    ordering = ("-submitted_at",)
