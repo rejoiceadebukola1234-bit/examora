@@ -38,4 +38,9 @@ urlpatterns = [
         AdminQuestionDetailView.as_view(),
         name="admin-question-detail",
     ),
+path(
+    "questions/check-answer/",
+    AnswerCheckView.as_view(),
+    name="check-answer",
+),
 ]
