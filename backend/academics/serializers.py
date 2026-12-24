@@ -85,3 +85,8 @@ class QuestionSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+class AnswerSubmissionSerializer(serializers.Serializer):
+    question_id = serializers.IntegerField()
+    selected_option = serializers.ChoiceField(
+        choices=["A", "B", "C", "D"]
+    )
