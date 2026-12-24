@@ -1,5 +1,4 @@
 
-
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8001";
 
@@ -20,7 +19,6 @@ type ApiOptions = {
   token?: string;
 };
 
-
 export async function apiRequest<T>(
   endpoint: string,
   options: ApiOptions = {}
@@ -34,6 +32,35 @@ export async function apiRequest<T>(
   if (!isFormData) {
     headers["Content-Type"] = "application/json";
   }
+
+  if (options.token) {
+    headers.Authorization = `Bearer ${options.token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: options.method || "GET",
+    headers,
+    body: isFormData
+      ? options.body as FormData
+      : options.body !== undefined
+        ? JSON.stringify(options.body)
+        : undefined,
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message =
+      data.detail ||
+      data.message ||
+      Object.values(data).flat().join(" ") ||
+      "Something went wrong. Please try again.";
+
+    throw new Error(message);
+  }
+
+  return data as T;
+}
 
 export type RegisterData = {
   full_name: string;
