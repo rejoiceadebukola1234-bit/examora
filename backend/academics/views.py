@@ -138,3 +138,14 @@ class AnswerCheckView(APIView):
             "correct_option": question.correct_option,
             "explanation": question.explanation,
         })
+class QuestionSubmissionCreateView(generics.CreateAPIView):
+    serializer_class = QuestionSubmissionSerializer
+    permission_classes = [IsAuthenticated]
+    parser_classes = [
+        MultiPartParser,
+        FormParser,
+        JSONParser,
+    ]
+
+    def perform_create(self, serializer):
+        serializer.save(contributor=self.request.user)
