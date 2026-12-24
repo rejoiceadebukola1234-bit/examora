@@ -248,15 +248,12 @@ export default function DashboardPage() {
               >
                 Explore WAEC
               </Link>
-            </div>
-          </div>
-
+          
           <GraduationCap
             size={180}
-            className="absolute -bottom-8 -right-8 hidden text-white/10 sm:block"
+            className="absolute -bottom-8 -right-5 hidden text-white/10 sm:block"
           />
-        </section>
-
+      
         {/* Statistics */}
         <section className="mb-9">
           <div className="mb-5">
