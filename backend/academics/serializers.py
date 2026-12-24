@@ -109,7 +109,7 @@ class OptionsJSONField(serializers.JSONField):
         return super().to_internal_value(data)
 
 class QuestionSubmissionSerializer(serializers.ModelSerializer):
-
+    options = OptionsJSONField(required=False)
     class Meta:
         model = QuestionSubmission
         fields = [
