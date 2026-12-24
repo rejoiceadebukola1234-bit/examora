@@ -45,6 +45,7 @@ const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "JAMB Practice", href: "/jamb", icon: GraduationCap },
   { name: "WAEC Practice", href: "/waec", icon: BookOpen },
+  { name: "Contribute Questions", href: "/dashboard/contribute", icon: ClipboardList },
 ];
 
 export default function DashboardPage() {
