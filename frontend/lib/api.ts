@@ -20,13 +20,50 @@ type ApiOptions = {
   token?: string;
 };
 
+
 export async function apiRequest<T>(
   endpoint: string,
   options: ApiOptions = {}
 ): Promise<T> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
+  const isFormData =
+    typeof FormData !== "undefined" &&
+    options.body instanceof FormData;
+
+  const headers: Record<string, string> = {};
+
+  if (!isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (options.token) {
+    headers.Authorization = `Bearer ${options.token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: options.method || "GET",
+    headers,
+    body: isFormData
+      ? options.body as FormData
+      : options.body !== undefined
+        ? JSON.stringify(options.body)
+        : undefined,
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message =
+      data.detail ||
+      data.message ||
+      Object.values(data).flat().join(" ") ||
+      "Something went wrong. Please try again.";
+
+    throw new Error(message);
+  }
+
+  return data as T;
+}
+
 
   if (options.token) {
     headers.Authorization = `Bearer ${options.token}`;
