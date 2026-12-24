@@ -124,3 +124,54 @@ export function getStudentProfile(token: string) {
     { token }
   );
 }
+
+export type QuestionContributionData = {
+  examination: string;
+  subject: string;
+  topic?: string;
+  question_text?: string;
+  options?: string[];
+  correct_answer?: string;
+  explanation?: string;
+  uploaded_file?: File;
+};
+
+export async function submitQuestionContribution(
+  data: QuestionContributionData,
+  token: string
+) {
+  const formData = new FormData();
+
+  formData.append("examination", data.examination);
+  formData.append("subject", data.subject);
+
+  if (data.topic) {
+    formData.append("topic", data.topic);
+  }
+
+  if (data.question_text) {
+    formData.append("question_text", data.question_text);
+  }
+
+  if (data.options) {
+    formData.append("options", JSON.stringify(data.options));
+  }
+
+  if (data.correct_answer) {
+    formData.append("correct_answer", data.correct_answer);
+  }
+
+  if (data.explanation) {
+    formData.append("explanation", data.explanation);
+  }
+
+  if (data.uploaded_file) {
+    formData.append("uploaded_file", data.uploaded_file);
+  }
+
+  return apiRequest("/api/academics/contributions/", {
+    method: "POST",
+    body: formData,
+    token,
+  });
+}
