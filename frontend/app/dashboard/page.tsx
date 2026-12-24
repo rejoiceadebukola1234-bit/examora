@@ -62,7 +62,7 @@ export default function DashboardPage() {
       }
 
       try {
-        const profile = await getStudentProfile();
+        const profile = await getStudentProfile(token);
         setStudent(profile as Student);
       } catch (error) {
         console.error("Unable to load student profile:", error);
