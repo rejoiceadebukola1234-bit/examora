@@ -44,4 +44,9 @@ path(
     AnswerCheckView.as_view(),
     name="check-answer",
 ),
+    path(
+        "contributions/",
+        QuestionSubmissionCreateView.as_view(),
+        name="question-contributions",
+    ),
 ]
