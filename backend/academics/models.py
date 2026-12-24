@@ -115,3 +115,99 @@ class Question(models.Model):
 
     def __str__(self):
         return f"{self.subject.name}: {self.question_text[:60]}"
+
+from django.db import models
+from django.conf import settings
+from django.core.validators import FileExtensionValidator
+
+
+def question_upload_path(instance, filename):
+    return f"question_submissions/{filename}"
+
+
+class QuestionSubmission(models.Model):
+
+    EXAM_CHOICES = [
+        ("JAMB", "JAMB"),
+        ("WAEC", "WAEC"),
+        ("NECO", "NECO"),
+        ("OTHER", "Other"),
+    ]
+
+    STATUS_CHOICES = [
+        ("PENDING", "Pending Review"),
+        ("APPROVED", "Approved"),
+        ("REJECTED", "Rejected"),
+    ]
+
+    OPTION_CHOICES = [
+        ("A", "Option A"),
+        ("B", "Option B"),
+        ("C", "Option C"),
+        ("D", "Option D"),
+        ("E", "Option E"),
+    ]
+
+    contributor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="question_submissions",
+    )
+
+    examination = models.CharField(
+        max_length=20,
+        choices=EXAM_CHOICES,
+    )
+
+    subject = models.CharField(max_length=100)
+
+    topic = models.CharField(
+        max_length=200,
+        blank=True,
+    )
+
+    question_text = models.TextField(blank=True)
+
+    options = models.JSONField(default=list, blank=True)
+
+    correct_answer = models.CharField(
+        max_length=5,
+        choices=OPTION_CHOICES,
+        blank=True,
+    )
+
+    explanation = models.TextField(blank=True)
+
+    uploaded_file = models.FileField(
+        upload_to=question_upload_path,
+        blank=True,
+        null=True,
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=[
+                    "pdf",
+                    "doc",
+                    "docx",
+                    "jpg",
+                    "jpeg",
+                    "png",
+                ]
+            )
+        ],
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="PENDING",
+    )
+
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.examination} - {self.subject} - {self.status}"
+
