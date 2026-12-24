@@ -4,28 +4,47 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  BookOpen, LayoutDashboard, BarChart3, User, Settings,
-  Clock, Target, Menu, X, GraduationCap, ClipboardList,
-  ArrowRight, PlayCircle, Trophy, CalendarDays, Sparkles,
-  Flame, Brain, Award, ChevronRight, Zap, BookMarked
+  LayoutDashboard,
+  BookOpen,
+  GraduationCap,
+  BarChart3,
+  User,
+  Settings,
+  LogOut,
+  Flame,
+  Award,
+  BookMarked,
+  Brain,
+  CalendarDays,
+  ArrowRight,
+  ClipboardList,
+  Sparkles,
+  Zap,
+  Menu,
+  X,
 } from "lucide-react";
 
-import LogoutButton from "../../components/LogoutButton";
-import { getStudentProfile } from "../../lib/api";
+import LogoutButton from "@/components/LogoutButton";
+import { getStudentProfile } from "@/lib/api";
 
 type Student = {
-  id: number;
-  full_name: string;
-  email: string;
+  id?: number;
+  full_name?: string;
+  email?: string;
 };
 
+const subjects = [
+  "Mathematics",
+  "English Language",
+  "Physics",
+  "Chemistry",
+  "Biology",
+];
+
 const navigation = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "JAMB Preparation", href: "/jamb", icon: BookOpen },
-  { label: "WAEC Preparation", href: "/waec", icon: GraduationCap },
-  { label: "Analytics", href: "/analytics", icon: BarChart3 },
-  { label: "Profile", href: "/profile", icon: User },
-  { label: "Settings", href: "/settings", icon: Settings },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "JAMB Practice", href: "/jamb", icon: GraduationCap },
+  { name: "WAEC Practice", href: "/waec", icon: BookOpen },
 ];
 
 export default function DashboardPage() {
@@ -34,7 +53,7 @@ export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    async function loadProfile() {
+    async function loadStudent() {
       const token = sessionStorage.getItem("examora_access");
 
       if (!token) {
@@ -43,319 +62,247 @@ export default function DashboardPage() {
       }
 
       try {
-        const profile = await getStudentProfile(token);
-        setStudent(profile);
-      } catch {
-        sessionStorage.removeItem("examora_access");
-        sessionStorage.removeItem("examora_refresh");
-        window.location.href = "/login";
+        const profile = await getStudentProfile();
+        setStudent(profile as Student);
+      } catch (error) {
+        console.error("Unable to load student profile:", error);
       } finally {
         setLoading(false);
       }
     }
 
-    loadProfile();
+    loadStudent();
   }, []);
 
-  const firstName = student?.full_name?.split(" ")[0] || "Student";
-
-  const stats = [
-    {
-      title: "Questions attempted",
-      value: "0",
-      note: "Start your first practice",
-      icon: BookOpen,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-    },
-    {
-      title: "Average score",
-      value: "—",
-      note: "Awaiting first examination",
-      icon: Target,
-      color: "text-amber-600",
-      bg: "bg-amber-50",
-    },
-    {
-      title: "Study time",
-      value: "0 hrs",
-      note: "Tracking coming soon",
-      icon: Clock,
-      color: "text-emerald-600",
-      bg: "bg-emerald-50",
-    },
-    {
-      title: "Tests completed",
-      value: "0",
-      note: "Your test history",
-      icon: Trophy,
-      color: "text-purple-600",
-      bg: "bg-purple-50",
-    },
-  ];
-
-  const subjects = [
-    "English Language",
-    "Mathematics",
-    "Physics",
-    "Chemistry",
-    "Biology",
-  ];
+  const studentName = student?.full_name || "Student";
 
   return (
-    <div className="min-h-screen bg-slate-50 md:flex">
+    <div className="min-h-screen bg-slate-50">
 
-      {/* Mobile header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between bg-slate-950 p-4 text-white md:hidden">
-        <Link href="/" className="text-2xl font-black">
-          Examora<span className="text-amber-400">.</span>
-        </Link>
-
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
-          className="rounded-lg p-2 hover:bg-slate-800"
-        >
-          {menuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </header>
+      {/* Mobile menu button */}
+      <button
+        onClick={() => setMenuOpen(!menuOpen)}
+        className="fixed left-4 top-4 z-50 rounded-xl bg-white p-3 shadow-md lg:hidden"
+        aria-label="Toggle navigation"
+      >
+        {menuOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
 
       {/* Sidebar */}
-      <aside className={`${
-        menuOpen ? "block" : "hidden"
-      } z-30 w-full bg-slate-950 p-5 text-white md:sticky md:top-0 md:block md:h-screen md:w-64 md:shrink-0`}>
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform duration-300 ${
+          menuOpen ? "translate-x-0" : "-translate-x-full"
+        } lg:translate-x-0`}
+      >
+        <div className="border-b border-slate-100 px-7 py-7">
+          <Link href="/" className="text-3xl font-black tracking-tight text-blue-700">
+            Examora<span className="text-indigo-500">.</span>
+          </Link>
+          <p className="mt-1 text-xs text-slate-400">
+            Your examination companion
+          </p>
+        </div>
 
-        <Link href="/" className="text-2xl font-black">
-          Examora<span className="text-amber-400">.</span>
-        </Link>
+        <div className="flex-1 px-5 py-7">
+          <p className="mb-4 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+            Learning
+          </p>
 
-        <p className="mb-8 mt-2 text-xs text-slate-400">
-          Your academic success platform.
-        </p>
+          <nav className="space-y-2">
+            {navigation.map((item) => {
+              const Icon = item.icon;
 
-        <div className="mb-8 rounded-xl border border-slate-800 bg-slate-900 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 font-bold">
-              {student?.full_name?.charAt(0).toUpperCase() || "S"}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">
-                {student?.full_name || "Loading profile..."}
-              </p>
-              <p className="text-xs text-slate-400">Student account</p>
-            </div>
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                    item.href === "/dashboard"
+                      ? "bg-blue-600 text-white shadow-md shadow-blue-100"
+                      : "text-slate-600 hover:bg-blue-50 hover:text-blue-700"
+                  }`}
+                >
+                  <Icon size={19} />
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <p className="mb-4 mt-9 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+            Account
+          </p>
+
+          <div className="space-y-2">
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-blue-50"
+            >
+              <BarChart3 size={19} />
+              Analytics
+            </Link>
+
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-blue-50"
+            >
+              <User size={19} />
+              Profile
+            </Link>
+
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-blue-50"
+            >
+              <Settings size={19} />
+              Settings
+            </Link>
           </div>
         </div>
 
-        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
-          Workspace
-        </p>
-
-        <nav className="space-y-2">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const active = item.href === "/dashboard";
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={`flex items-center gap-3 rounded-xl p-3 text-sm font-medium transition ${
-                  active
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-300 hover:bg-slate-800"
-                }`}
-              >
-                <Icon size={19} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="mt-10 border-t border-slate-800 pt-6">
+        <div className="border-t border-slate-100 p-5">
           <LogoutButton />
         </div>
       </aside>
 
       {/* Main content */}
-      <main className="min-w-0 flex-1 p-4 sm:p-7 lg:p-9">
+      <main className="min-h-screen px-5 pb-10 pt-20 sm:px-8 lg:ml-72 lg:px-10 lg:pt-10">
 
-        {/* Welcome */}
-        <header className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        {/* Header */}
+        <header className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              STUDENT WORKSPACE
+            <p className="text-sm font-medium text-slate-500">
+              Student dashboard
             </p>
 
             <h1 className="mt-2 text-2xl font-black text-slate-900 sm:text-3xl">
-              Welcome back, {firstName}!
+              Welcome back, {loading ? "..." : studentName}! 
             </h1>
 
             <p className="mt-2 text-sm text-slate-500">
-              Your journey towards academic excellence continues here.
+              Your next achievement starts with today's preparation.
             </p>
           </div>
 
           <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
-              {student?.full_name?.charAt(0).toUpperCase() || "S"}
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+              <User size={21} />
             </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900">
-                {loading ? "Loading..." : student?.full_name}
+            <div>
+              <p className="text-sm font-bold text-slate-800">
+                {studentName}
               </p>
-              <p className="truncate text-xs text-slate-500">
-                {student?.email}
+              <p className="text-xs text-slate-400">
+                Examora student
               </p>
             </div>
           </div>
         </header>
 
         {/* Hero */}
-        <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-blue-700 via-indigo-700 to-violet-800 p-6 text-white sm:p-9">
+        <section className="relative mb-9 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 p-7 text-white shadow-xl shadow-blue-100 sm:p-10">
           <div className="relative z-10 max-w-2xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold">
-              <Sparkles size={15} />
-              YOUR ACADEMIC JOURNEY
-            </div>
+            <span className="rounded-full bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-wider">
+              Your learning journey
+            </span>
 
-            <h2 className="text-3xl font-black leading-tight sm:text-4xl">
-              Learn smarter.
+            <h2 className="mt-6 text-3xl font-black leading-tight sm:text-4xl">
+              Prepare smarter.
               <br />
-              Practice harder.
-              <br />
-              Achieve excellence.
+              Perform better.
             </h2>
 
-            <p className="mt-4 max-w-lg text-sm leading-6 text-blue-100">
-              Your academic command centre for examination preparation,
-              personalized learning and measurable progress.
+            <p className="mt-4 max-w-lg text-sm leading-7 text-blue-100">
+              Practise examination questions, strengthen your knowledge,
+              and develop the confidence to achieve your academic goals.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                href="/jamb"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50"
-              >
-                Start learning <ArrowRight size={17} />
-              </Link>
+            <Link
+              href="/jamb"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-blue-700 transition hover:bg-blue-50"
+            >
+              Start practising
+              <ArrowRight size={17} />
+            </Link>
+          </div>
 
-              <Link
-                href="/waec"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10"
-              >
-                Explore WAEC
-              </Link>
-          
           <GraduationCap
             size={180}
-            className="absolute -bottom-8 -right-5 hidden text-white/10 sm:block"
+            className="absolute -bottom-10 -right-5 hidden text-white/10 sm:block"
           />
-      
-        {/* Statistics */}
-        <section className="mb-9">
-          <div className="mb-5">
-            <h2 className="text-xl font-black text-slate-900">
-              Academic overview
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Your learning performance at a glance.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => {
-              const Icon = stat.icon;
-
-              return (
-                <div
-                  key={stat.title}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <div className={`mb-4 inline-flex rounded-xl p-3 ${stat.bg}`}>
-                    <Icon size={23} className={stat.color} />
-                  </div>
-
-                  <p className="text-sm text-slate-500">{stat.title}</p>
-                  <h3 className="mt-2 text-3xl font-black text-slate-900">
-                    {stat.value}
-                  </h3>
-                  <p className="mt-2 text-xs text-slate-400">{stat.note}</p>
-                </div>
-              );
-            })}
-          </div>
         </section>
 
-        {/* Learning tools */}
-        <section className="mb-9">
-          <h2 className="mb-5 text-xl font-black text-slate-900">
-            Your learning tools
-          </h2>
+        {/* Statistics */}
+        <section className="mb-9 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            {
+              label: "Questions answered",
+              value: "0",
+              description: "Start your first practice",
+              icon: BookOpen,
+              color: "bg-blue-50 text-blue-600",
+            },
+            {
+              label: "Tests completed",
+              value: "0",
+              description: "Your completed tests",
+              icon: ClipboardList,
+              color: "bg-purple-50 text-purple-600",
+            },
+            {
+              label: "Study streak",
+              value: "0 days",
+              description: "Build your consistency",
+              icon: Flame,
+              color: "bg-orange-50 text-orange-600",
+            },
+            {
+              label: "Achievements",
+              value: "0",
+              description: "Your milestones",
+              icon: Award,
+              color: "bg-emerald-50 text-emerald-600",
+            },
+          ].map((stat) => {
+            const Icon = stat.icon;
 
-            {[
-              {
-                title: "Daily practice",
-                desc: "Strengthen your understanding.",
-                icon: BookOpen,
-                color: "bg-blue-100 text-blue-700",
-                href: "/jamb",
-              },
-              {
-                title: "Mock examinations",
-                desc: "Prepare with examination practice.",
-                icon: ClipboardList,
-                color: "bg-emerald-100 text-emerald-700",
-                href: "/jamb",
-              },
-              {
-                title: "Performance analytics",
-                desc: "Understand your progress.",
-                icon: BarChart3,
-                color: "bg-purple-100 text-purple-700",
-                href: "/analytics",
-              },
-              {
-                title: "Study planner",
-                desc: "Organize your learning goals.",
-                icon: CalendarDays,
-                color: "bg-amber-100 text-amber-700",
-                href: "/dashboard",
-              },
-            ].map((tool) => {
-              const Icon = tool.icon;
-
-              return (
-                <Link
-                  href={tool.href}
-                  key={tool.title}
-                  className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <div className={`mb-4 inline-flex rounded-xl p-3 ${tool.color}`}>
-                    <Icon size={24} />
+            return (
+              <div
+                key={stat.label}
+                className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between">
+                  <div className={`rounded-xl p-3 ${stat.color}`}>
+                    <Icon size={23} />
                   </div>
-                  <h3 className="font-bold text-slate-900">{tool.title}</h3>
-                  <p className="mt-2 text-xs leading-5 text-slate-500">
-                    {tool.desc}
-                  </p>
-                  <div className="mt-4 flex items-center gap-2 text-xs font-bold text-blue-600">
-                    Explore <ChevronRight size={15} />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+                  <span className="text-xs font-medium text-slate-400">
+                    Overview
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-3xl font-black text-slate-900">
+                  {stat.value}
+                </h3>
+
+                <p className="mt-1 text-sm font-bold text-slate-700">
+                  {stat.label}
+                </p>
+
+                <p className="mt-2 text-xs text-slate-400">
+                  {stat.description}
+                </p>
+              </div>
+            );
+          })}
         </section>
 
         {/* Study progress */}
         <section className="mb-9 grid grid-cols-1 gap-5 xl:grid-cols-3">
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 xl:col-span-2">
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-6 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-black text-slate-900">
                   Subject-wise progress
@@ -378,6 +325,7 @@ export default function DashboardPage() {
                       Not started
                     </span>
                   </div>
+
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                     <div className="h-full w-0 rounded-full bg-blue-600" />
                   </div>
@@ -391,9 +339,9 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          {/* Study streak */}
+          {/* Study consistency */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-6 flex items-center justify-between">
               <h2 className="text-lg font-black text-slate-900">
                 Study consistency
               </h2>
@@ -404,9 +352,11 @@ export default function DashboardPage() {
               <p className="text-sm font-medium text-slate-600">
                 Current study streak
               </p>
+
               <h3 className="mt-2 text-4xl font-black text-slate-900">
                 0 <span className="text-base font-semibold">days</span>
               </h3>
+
               <p className="mt-2 text-xs text-slate-500">
                 Start practising to build your streak.
               </p>
@@ -428,7 +378,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Examination preparation */}
+        {/* Examination centre */}
         <section className="mb-9">
           <h2 className="mb-5 text-xl font-black text-slate-900">
             Examination centre
@@ -439,24 +389,24 @@ export default function DashboardPage() {
             {[
               {
                 title: "JAMB / UTME",
-                desc: "Prepare for university entrance examinations.",
+                description: "Prepare for university entrance examinations.",
                 href: "/jamb",
                 icon: GraduationCap,
-                color: "text-blue-600 bg-blue-50",
+                color: "bg-blue-50 text-blue-600",
               },
               {
                 title: "WAEC",
-                desc: "Strengthen your understanding across subjects.",
+                description: "Strengthen your understanding across subjects.",
                 href: "/waec",
                 icon: BookOpen,
-                color: "text-emerald-600 bg-emerald-50",
+                color: "bg-emerald-50 text-emerald-600",
               },
               {
                 title: "NECO",
-                desc: "Build confidence through structured practice.",
+                description: "Build confidence through structured practice.",
                 href: "/waec",
                 icon: ClipboardList,
-                color: "text-purple-600 bg-purple-50",
+                color: "bg-purple-50 text-purple-600",
               },
             ].map((exam) => {
               const Icon = exam.icon;
@@ -471,15 +421,18 @@ export default function DashboardPage() {
                     <div className={`rounded-xl p-3 ${exam.color}`}>
                       <Icon size={27} />
                     </div>
+
                     <ArrowRight className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600" />
                   </div>
 
                   <h3 className="text-xl font-black text-slate-900">
                     {exam.title}
                   </h3>
+
                   <p className="mt-2 text-sm leading-6 text-slate-500">
-                    {exam.desc}
+                    {exam.description}
                   </p>
+
                   <p className="mt-5 text-sm font-bold text-blue-600">
                     Explore preparation →
                   </p>
@@ -489,20 +442,23 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* AI learning assistant */}
+        {/* AI assistant */}
         <section className="mb-9 overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-blue-50 p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div className="flex items-start gap-4">
               <div className="rounded-xl bg-indigo-600 p-3 text-white">
                 <Brain size={28} />
               </div>
+
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
                   Intelligent learning
                 </p>
+
                 <h2 className="mt-2 text-xl font-black text-slate-900">
                   Meet your AI learning assistant.
                 </h2>
+
                 <p className="mt-2 max-w-lg text-sm leading-6 text-slate-600">
                   Get help understanding difficult topics, explaining
                   solutions and improving your examination preparation.
@@ -549,6 +505,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {/* Footer */}
         <footer className="border-t border-slate-200 pt-6 text-center text-xs text-slate-400">
           © {new Date().getFullYear()} Examora. Prepare smarter. Perform better.
         </footer>
