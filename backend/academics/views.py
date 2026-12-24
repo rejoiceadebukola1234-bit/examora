@@ -100,3 +100,39 @@ class AdminQuestionDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Question.objects.all()
     serializer_class = QuestionSerializer
     permission_classes = [IsAdminUser]
+class AnswerCheckView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = AnswerSubmissionSerializer(
+            data=request.data
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        question_id = serializer.validated_data["question_id"]
+        selected_option = serializer.validated_data["selected_option"]
+
+        try:
+            question = Question.objects.get(
+                id=question_id,
+                is_active=True,
+                subject__is_active=True,
+            )
+        except Question.DoesNotExist:
+            return Response(
+                {"error": "Question not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        is_correct = (
+            selected_option == question.correct_option
+        )
+
+        return Response({
+            "question_id": question.id,
+            "selected_option": selected_option,
+            "is_correct": is_correct,
+            "correct_option": question.correct_option,
+            "explanation": question.explanation,
+        })
