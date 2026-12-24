@@ -1,6 +1,6 @@
 
 from rest_framework import serializers
-from .models import ExamType, Subject, Topic
+from .models import ExamType, Subject, Topic, Question
 
 
 class TopicSerializer(serializers.ModelSerializer):
@@ -46,4 +46,42 @@ class ExamTypeSerializer(serializers.ModelSerializer):
             "code",
             "description",
             "subjects",
+        ]
+
+
+class QuestionSerializer(serializers.ModelSerializer):
+    subject_name = serializers.CharField(
+        source="subject.name",
+        read_only=True
+    )
+    topic_name = serializers.CharField(
+        source="topic.name",
+        read_only=True
+    )
+
+    class Meta:
+        model = Question
+        fields = [
+            "id",
+            "subject",
+            "subject_name",
+            "topic",
+            "topic_name",
+            "question_text",
+            "option_a",
+            "option_b",
+            "option_c",
+            "option_d",
+            "correct_option",
+            "explanation",
+            "difficulty",
+            "exam_year",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
         ]
