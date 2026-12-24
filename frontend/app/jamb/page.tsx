@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -22,7 +21,7 @@ type Subject = {
 };
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8001";
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8002";
 
 export default function JambPage() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -41,6 +40,11 @@ export default function JambPage() {
         }
 
         const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected response from the server.");
+        }
+
         setSubjects(data);
       } catch (err) {
         setError(
@@ -175,11 +179,12 @@ export default function JambPage() {
           </p>
         )}
 
-        {!loading && !error && (
+        {!loading && !error && subjects.length > 0 && (
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {subjects.map((subject, index) => (
-              <div
+              <Link
                 key={subject.id}
+                href={`/subjects/${subject.id}`}
                 className="flex items-center justify-between rounded-2xl border bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
               >
                 <div className="flex items-center gap-4">
@@ -197,13 +202,13 @@ export default function JambPage() {
                     </h3>
 
                     <p className="mt-1 text-xs text-slate-500">
-                      Preparation materials coming soon
+                      Explore questions and practice
                     </p>
                   </div>
                 </div>
 
                 <ArrowRight size={18} className="text-slate-400" />
-              </div>
+              </Link>
             ))}
           </div>
         )}
